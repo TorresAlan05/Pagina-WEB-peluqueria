@@ -23,8 +23,7 @@
         <button type="button" (click)="reservarTurno()" [class]="boton">Reservar Turno</button>
       }
 
-      @if (auth.user()) {
-              <button type="button" (click)="temaSvc.alternar()" [class]="enlace"
+            <button type="button" (click)="temaSvc.alternar()" [class]="enlace"
               [attr.aria-label]="temaSvc.tema() === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
               [attr.title]="temaSvc.tema() === 'oscuro' ? 'Modo claro' : 'Modo oscuro'">
         @if (temaSvc.tema() === 'oscuro') {
@@ -38,6 +37,8 @@
           </svg>
         }
       </button>
+
+      @if (auth.user()) {
         <span class="hidden lg:inline text-xs text-neutral-500 px-2">{{ auth.email() }}</span>
         <button type="button" (click)="cerrarSesion()" [class]="enlace">Salir</button>
       }
