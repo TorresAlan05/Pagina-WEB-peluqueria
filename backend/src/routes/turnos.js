@@ -123,7 +123,7 @@ export function turnosRouter(pool, { exigirLogin, obtenerPeluquero }) {
       const [ins] = await pool.query(
         `INSERT INTO turnos
            (usuario_uid, mail, nombre, apellido, servicio_id, peluquero_uid, peluquero_nombre, dia, hora, observaciones)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
         [
           req.usuario.uid, req.usuario.email ?? '', nombre, apellido, servicioId,
           peluquero.uid, peluquero.nombre.slice(0, 121), b.dia, b.hora, obs || null

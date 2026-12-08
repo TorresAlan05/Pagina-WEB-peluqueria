@@ -24,7 +24,7 @@ export function serviciosRouter(pool, { exigirLogin, exigirRol }) {
     if (precio === null) return res.status(400).json({ error: 'El precio no es válido.' });
 
     try {
-      const [ins] = await pool.query('INSERT INTO servicios (nombre, precio) VALUES (?, ?)', [nombre, precio]);
+      const [ins] = await pool.query('INSERT INTO servicios (nombre, precio) VALUES (?, ?) RETURNING id', [nombre, precio]);
       res.status(201).json({ id: ins.insertId, nombre, precio });
     } catch (e) {
       if (e.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'Ya existe un servicio con ese nombre.' });

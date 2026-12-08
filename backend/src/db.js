@@ -1,4 +1,4 @@
-import mysql from 'mysql2/promise';
+import pg from 'pg';
 import { readFileSync } from 'node:fs';
 import { config } from './config.js';
 
@@ -34,13 +34,26 @@ export function datosConexion() {
   };
 }
 
+// DATE llega como texto ("2026-10-21"), igual que antes con MySQL
+pg.types.setTypeParser(1082, (v) => v);
+
 export function crearPool() {
-  return mysql.createPool({
-    ...datosConexion(),
-    database: config.db.name,
-    waitForConnections: true,
-    connectionLimit: config.db.poolSize,
-    charset: 'utf8mb4',
-    dateStrings: true // DATE y TIME llegan como texto ("2026-10-21", "10:00:00"), sin líos de zona horaria
-  });
+  const pool = new pg.Pool({ ...datosConexion(), database: config.db.name, max: config.db.poolSize });
+  return {
+    async query(sql, params = []) {
+      let n = 0;
+      const texto = sql.replace(/\?/g, () => `$${++n}`);
+      try {
+        const res = await pool.query(texto, params);
+        const filas = res.rows;
+        filas.insertId = filas[0]?.id;
+        filas.affectedRows = res.rowCount;
+        return [filas];
+      } catch (e) {
+        if (e.code === '23505') e.code = 'ER_DUP_ENTRY';
+        if (e.code === '23503') e.code = 'ER_ROW_IS_REFERENCED_2';
+        throw e;
+      }
+    }
+  };
 }
